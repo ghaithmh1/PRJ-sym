@@ -15,5 +15,17 @@ composer install
 # adapter DATABASE_URL dans .env.local si besoin
 php bin/console doctrine:database:create
 php bin/console doctrine:migrations:migrate
+php bin/console doctrine:fixtures:load   # données de démo
 php -S 127.0.0.1:8000 -t public
 ```
+
+## Modèle de données
+| Entité | Rôle |
+|---|---|
+| `User` | clients et administrateurs (ROLE_USER / ROLE_ADMIN) |
+| `Categorie` | catégories du menu (Entrées, Plats, Desserts, Boissons) |
+| `Plat` | plats du menu, avec image uploadée |
+| `Reservation` | réservations de table d'un client |
+| `Commande` / `LigneCommande` | commandes d'un client et leurs lignes |
+
+Comptes de démo : `admin@resto.tn` / `admin123`, `client@resto.tn` / `client123`
