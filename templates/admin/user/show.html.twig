@@ -1,0 +1,54 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
+
+{% block title %}{{ user.nomComplet }} - Admin{% endblock %}
+
+{% block admin_body %}
+<a href="{{ path('admin_user_index') }}" class="btn btn-link px-0 mb-2"><i class="bi bi-arrow-left"></i> Tous les clients</a>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">{{ user.nomComplet }} {% if user.admin %}<span class="badge bg-warning text-dark fs-6">Admin</span>{% endif %}</h1>
+    <div class="d-flex gap-2">
+        <a href="{{ path('admin_user_edit', {id: user.id}) }}" class="btn btn-outline-dark"><i class="bi bi-pencil"></i> Modifier</a>
+        {% if user != app.user %}{{ ui.delete_button('admin_user_delete', user.id) }}{% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <p class="mb-1"><i class="bi bi-envelope"></i> {{ user.email }}</p>
+                <p class="mb-1"><i class="bi bi-telephone"></i> {{ user.telephone ?: '—' }}</p>
+                <p class="mb-0 text-muted small">Inscrit le {{ user.createdAt|date('d/m/Y') }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <h2 class="h5">Commandes</h2>
+        <ul class="list-group mb-4 shadow-sm">
+            {% for c in user.commandes %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <a href="{{ path('admin_commande_show', {id: c.id}) }}">{{ c.reference }}</a>
+                    <span>{{ c.dateCommande|date('d/m/Y') }}</span>
+                    <span>{{ c.total|number_format(2, ',', ' ') }} DT</span>
+                    {{ ui.statut_badge(c.statut, c.statutLabel) }}
+                </li>
+            {% else %}
+                <li class="list-group-item text-muted">Aucune commande.</li>
+            {% endfor %}
+        </ul>
+        <h2 class="h5">Réservations</h2>
+        <ul class="list-group shadow-sm">
+            {% for r in user.reservations %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>{{ r.dateReservation|date('d/m/Y H:i') }}</span>
+                    <span>{{ r.nbPersonnes }} pers.</span>
+                    {{ ui.statut_badge(r.statut, r.statutLabel) }}
+                </li>
+            {% else %}
+                <li class="list-group-item text-muted">Aucune réservation.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

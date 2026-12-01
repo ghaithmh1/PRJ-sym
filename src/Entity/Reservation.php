@@ -27,7 +27,8 @@ class Reservation
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     #[Assert\NotNull]
-    #[Assert\GreaterThan('now', message: 'La réservation doit être dans le futur.')]
+    // Groupe "creation" : vérifié quand le client réserve, pas quand l'admin modifie une ancienne réservation
+    #[Assert\GreaterThan('now', message: 'La réservation doit être dans le futur.', groups: ['creation'])]
     private ?\DateTimeImmutable $dateReservation = null;
 
     #[ORM\Column]

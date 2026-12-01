@@ -1,0 +1,34 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
+
+{% block title %}Commandes - Admin{% endblock %}
+
+{% block admin_body %}
+<h1 class="h3 mb-3">Commandes</h1>
+
+{{ ui.statut_filtres('admin_commande_index', constant('App\\Entity\\Commande::STATUTS'), statutActif) }}
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle bg-white shadow-sm">
+        <thead class="table-dark"><tr><th>Référence</th><th>Date</th><th>Client</th><th>Articles</th><th class="text-end">Total</th><th>Statut</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+        {% for c in commandes %}
+            <tr>
+                <td class="fw-semibold">{{ c.reference }}</td>
+                <td class="text-nowrap">{{ c.dateCommande|date('d/m/Y H:i') }}</td>
+                <td><a href="{{ path('admin_user_show', {id: c.client.id}) }}">{{ c.client.nomComplet }}</a></td>
+                <td>{{ c.lignes|length }}</td>
+                <td class="text-end">{{ c.total|number_format(2, ',', ' ') }} DT</td>
+                <td>{{ ui.statut_badge(c.statut, c.statutLabel) }}</td>
+                <td class="text-end text-nowrap">
+                    <a href="{{ path('admin_commande_show', {id: c.id}) }}" class="btn btn-sm btn-outline-dark"><i class="bi bi-eye"></i></a>
+                    {{ ui.delete_button('admin_commande_delete', c.id) }}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7" class="text-center text-muted">Aucune commande.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

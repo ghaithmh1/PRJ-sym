@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration - Le Resto{% endblock %}
+
+{% block body %}
+{% set route = app.request.attributes.get('_route') %}
+<div class="container-fluid">
+    <div class="row">
+        <aside class="col-lg-2 bg-light border-end py-3">
+            <h6 class="text-uppercase text-muted small px-2">Administration</h6>
+            <nav class="nav nav-pills flex-lg-column gap-1">
+                {% for item in [
+                    {route: 'admin_dashboard', prefix: 'admin_dashboard', icon: 'speedometer2', label: 'Tableau de bord'},
+                    {route: 'admin_plat_index', prefix: 'admin_plat', icon: 'egg-fried', label: 'Plats'},
+                    {route: 'admin_categorie_index', prefix: 'admin_categorie', icon: 'tags', label: 'Catégories'},
+                    {route: 'admin_commande_index', prefix: 'admin_commande', icon: 'bag', label: 'Commandes'},
+                    {route: 'admin_reservation_index', prefix: 'admin_reservation', icon: 'calendar-check', label: 'Réservations'},
+                    {route: 'admin_user_index', prefix: 'admin_user', icon: 'people', label: 'Clients'},
+                ] %}
+                    <a class="nav-link {{ route starts with item.prefix ? 'active bg-dark' : 'text-dark' }}" href="{{ path(item.route) }}">
+                        <i class="bi bi-{{ item.icon }}"></i> {{ item.label }}
+                    </a>
+                {% endfor %}
+            </nav>
+        </aside>
+        <div class="col-lg-10 py-4 px-lg-4">
+            {% block admin_body %}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}

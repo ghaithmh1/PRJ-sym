@@ -1,0 +1,52 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
+
+{% block title %}Commande {{ commande.reference }} - Admin{% endblock %}
+
+{% block admin_body %}
+<a href="{{ path('admin_commande_index') }}" class="btn btn-link px-0 mb-2"><i class="bi bi-arrow-left"></i> Toutes les commandes</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="h3 mb-0">Commande {{ commande.reference }} {{ ui.statut_badge(commande.statut, commande.statutLabel) }}</h1>
+    <div class="d-flex gap-2">
+        {{ ui.statut_form('admin_commande_statut', commande.id, constant('App\\Entity\\Commande::STATUTS'), commande.statut) }}
+        {{ ui.delete_button('admin_commande_delete', commande.id) }}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light"><tr><th>Plat</th><th class="text-end">Prix unitaire</th><th class="text-center">Qté</th><th class="text-end">Sous-total</th></tr></thead>
+                    <tbody>
+                    {% for l in commande.lignes %}
+                        <tr>
+                            <td>{{ l.plat ? l.plat.nom : '(plat supprimé)' }}</td>
+                            <td class="text-end">{{ l.prixUnitaire|number_format(2, ',', ' ') }} DT</td>
+                            <td class="text-center">{{ l.quantite }}</td>
+                            <td class="text-end">{{ l.sousTotal|number_format(2, ',', ' ') }} DT</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                    <tfoot><tr class="fw-bold"><td colspan="3" class="text-end">Total</td><td class="text-end">{{ commande.total|number_format(2, ',', ' ') }} DT</td></tr></tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h6">Client</h2>
+                <p class="mb-1"><a href="{{ path('admin_user_show', {id: commande.client.id}) }}">{{ commande.client.nomComplet }}</a></p>
+                <p class="mb-1 small">{{ commande.client.email }}</p>
+                <p class="mb-3 small">{{ commande.client.telephone ?: '—' }}</p>
+                <h2 class="h6">Livraison</h2>
+                <p class="small mb-3">{{ commande.adresseLivraison ?: 'À emporter' }}</p>
+                <h2 class="h6">Date</h2>
+                <p class="small mb-0">{{ commande.dateCommande|date('d/m/Y à H:i') }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

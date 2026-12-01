@@ -1,0 +1,31 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}{{ titre }} - Admin{% endblock %}
+
+{% block admin_body %}
+<h1 class="h3 mb-4">{{ titre }}</h1>
+<div class="card shadow-sm" style="max-width: 760px">
+    <div class="card-body">
+        {{ form_start(form) }}
+            <div class="row">
+                <div class="col-md-7">{{ form_row(form.nom) }}</div>
+                <div class="col-md-5">{{ form_row(form.categorie) }}</div>
+            </div>
+            {{ form_row(form.description) }}
+            <div class="row">
+                <div class="col-md-5">{{ form_row(form.prix) }}</div>
+                <div class="col-md-7">{{ form_row(form.imageFile) }}</div>
+            </div>
+            {% if plat.image %}
+                <div class="mb-3">
+                    <div class="form-text mb-1">Image actuelle (envoyez un fichier pour la remplacer) :</div>
+                    <img src="{{ asset('uploads/plats/' ~ plat.image) }}" alt="{{ plat.nom }}" class="rounded shadow-sm" style="max-height:140px">
+                </div>
+            {% endif %}
+            {{ form_row(form.disponible) }}
+            <button class="btn btn-dark">Enregistrer</button>
+            <a href="{{ path('admin_plat_index') }}" class="btn btn-link">Retour</a>
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

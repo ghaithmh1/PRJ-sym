@@ -3,6 +3,9 @@
 namespace App\DataFixtures;
 
 use App\Entity\Categorie;
+use App\Entity\Commande;
+use App\Entity\LigneCommande;
+use App\Entity\Reservation;
 use App\Entity\Plat;
 use App\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -60,6 +63,7 @@ class AppFixtures extends Fixture
             ],
         ];
 
+        $tousLesPlats = [];
         foreach ($menu as $nomCategorie => $plats) {
             $categorie = (new Categorie())->setNom($nomCategorie);
             $manager->persist($categorie);
@@ -71,7 +75,34 @@ class AppFixtures extends Fixture
                     ->setPrix($prix)
                     ->setCategorie($categorie);
                 $manager->persist($plat);
+                $tousLesPlats[] = $plat;
             }
+        }
+
+        // Commandes sur les 7 derniers jours (pour les statistiques du dashboard)
+        mt_srand(42); // valeurs aléatoires mais reproductibles
+        $statuts = array_values(Commande::STATUTS);
+        for ($i = 0; $i < 14; ++$i) {
+            $commande = (new Commande())
+                ->setClient($client)
+                ->setDateCommande(new \DateTimeImmutable(sprintf('-%d days %d hours', mt_rand(0, 6), mt_rand(0, 10))))
+                ->setStatut($statuts[mt_rand(0, count($statuts) - 1)])
+                ->setAdresseLivraison(0 === $i % 3 ? null : 'Rue de Marseille, Tunis');
+            for ($j = 0, $n = mt_rand(1, 3); $j < $n; ++$j) {
+                $plat = $tousLesPlats[mt_rand(0, count($tousLesPlats) - 1)];
+                $commande->addLigne((new LigneCommande())->setPlat($plat)->setPrixUnitaire($plat->getPrix())->setQuantite(mt_rand(1, 3)));
+            }
+            $manager->persist($commande->recalculerTotal());
+        }
+
+        // Réservations passées et à venir
+        foreach (['-3 days 20:00', '-1 day 13:00', '+1 day 20:30', '+2 days 12:30', '+5 days 21:00'] as $k => $quand) {
+            $manager->persist((new Reservation())
+                ->setClient($client)
+                ->setDateReservation(new \DateTimeImmutable($quand))
+                ->setNbPersonnes(2 + $k)
+                ->setStatut($k < 2 ? Reservation::STATUT_CONFIRMEE : Reservation::STATUT_EN_ATTENTE)
+                ->setCommentaire(2 === $k ? 'Table en terrasse si possible' : null));
         }
 
         $manager->flush();

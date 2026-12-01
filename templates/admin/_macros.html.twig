@@ -1,0 +1,42 @@
+{# Bouton de suppression : formulaire POST + token CSRF propre à l'élément #}
+{% macro delete_button(route, id, label = 'Supprimer') %}
+    <form method="post" action="{{ path(route, {id: id}) }}" class="d-inline"
+          onsubmit="return confirm('Confirmer la suppression ?');">
+        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ id) }}">
+        <button class="btn btn-sm btn-outline-danger" title="{{ label }}"><i class="bi bi-trash"></i></button>
+    </form>
+{% endmacro %}
+
+{% macro statut_badge(statut, label) %}
+    {% set couleurs = {
+        en_attente: 'warning text-dark',
+        confirmee: 'success',
+        en_preparation: 'info text-dark',
+        livree: 'success',
+        annulee: 'secondary',
+    } %}
+    <span class="badge bg-{{ couleurs[statut] ?? 'light text-dark' }}">{{ label }}</span>
+{% endmacro %}
+
+{# Petit formulaire de changement de statut (POST + CSRF) #}
+{% macro statut_form(route, id, statuts, actuel) %}
+    <form method="post" action="{{ path(route, {id: id}) }}" class="d-inline-flex gap-1">
+        <input type="hidden" name="_token" value="{{ csrf_token('statut' ~ id) }}">
+        <select name="statut" class="form-select form-select-sm" style="width:auto">
+            {% for label, valeur in statuts %}
+                <option value="{{ valeur }}" {{ valeur == actuel ? 'selected' }}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn btn-sm btn-dark" title="Mettre à jour"><i class="bi bi-check-lg"></i></button>
+    </form>
+{% endmacro %}
+
+{# Filtres par statut sous forme de boutons #}
+{% macro statut_filtres(route, statuts, actif) %}
+    <div class="btn-group btn-group-sm flex-wrap mb-3">
+        <a href="{{ path(route) }}" class="btn btn-outline-dark {{ not actif ? 'active' }}">Tous</a>
+        {% for label, valeur in statuts %}
+            <a href="{{ path(route, {statut: valeur}) }}" class="btn btn-outline-dark {{ actif == valeur ? 'active' }}">{{ label }}</a>
+        {% endfor %}
+    </div>
+{% endmacro %}

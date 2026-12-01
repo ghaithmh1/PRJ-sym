@@ -1,0 +1,38 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
+
+{% block title %}Clients - Admin{% endblock %}
+
+{% block admin_body %}
+<h1 class="h3 mb-3">Clients</h1>
+
+<form method="get" class="row g-2 mb-3" style="max-width: 560px">
+    <div class="col"><input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Nom, prénom ou email…"></div>
+    <div class="col-auto"><button class="btn btn-outline-dark"><i class="bi bi-search"></i></button></div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle bg-white shadow-sm">
+        <thead class="table-dark"><tr><th>Nom</th><th>Email</th><th>Téléphone</th><th>Inscrit le</th><th>Commandes</th><th>Réservations</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+        {% for u in users %}
+            <tr>
+                <td class="fw-semibold">{{ u.nomComplet }} {% if u.admin %}<span class="badge bg-warning text-dark">Admin</span>{% endif %}</td>
+                <td>{{ u.email }}</td>
+                <td>{{ u.telephone ?: '—' }}</td>
+                <td>{{ u.createdAt|date('d/m/Y') }}</td>
+                <td>{{ u.commandes|length }}</td>
+                <td>{{ u.reservations|length }}</td>
+                <td class="text-end text-nowrap">
+                    <a href="{{ path('admin_user_show', {id: u.id}) }}" class="btn btn-sm btn-outline-dark"><i class="bi bi-eye"></i></a>
+                    <a href="{{ path('admin_user_edit', {id: u.id}) }}" class="btn btn-sm btn-outline-dark"><i class="bi bi-pencil"></i></a>
+                    {% if u != app.user %}{{ ui.delete_button('admin_user_delete', u.id) }}{% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7" class="text-center text-muted">Aucun client trouvé.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

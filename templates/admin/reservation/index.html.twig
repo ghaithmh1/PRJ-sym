@@ -1,0 +1,37 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
+
+{% block title %}Réservations - Admin{% endblock %}
+
+{% block admin_body %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Réservations</h1>
+    <a href="{{ path('admin_reservation_new') }}" class="btn btn-dark"><i class="bi bi-plus-lg"></i> Nouvelle réservation</a>
+</div>
+
+{{ ui.statut_filtres('admin_reservation_index', constant('App\\Entity\\Reservation::STATUTS'), statutActif) }}
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle bg-white shadow-sm">
+        <thead class="table-dark"><tr><th>Date</th><th>Client</th><th>Pers.</th><th>Commentaire</th><th>Statut</th><th>Changer</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+        {% for r in reservations %}
+            <tr class="{{ r.dateReservation < date() ? 'text-muted' }}">
+                <td class="text-nowrap">{{ r.dateReservation|date('d/m/Y H:i') }}</td>
+                <td><a href="{{ path('admin_user_show', {id: r.client.id}) }}">{{ r.client.nomComplet }}</a></td>
+                <td>{{ r.nbPersonnes }}</td>
+                <td class="small">{{ r.commentaire|default('—')|u.truncate(40, '…') }}</td>
+                <td>{{ ui.statut_badge(r.statut, r.statutLabel) }}</td>
+                <td>{{ ui.statut_form('admin_reservation_statut', r.id, constant('App\\Entity\\Reservation::STATUTS'), r.statut) }}</td>
+                <td class="text-end text-nowrap">
+                    <a href="{{ path('admin_reservation_edit', {id: r.id}) }}" class="btn btn-sm btn-outline-dark"><i class="bi bi-pencil"></i></a>
+                    {{ ui.delete_button('admin_reservation_delete', r.id) }}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7" class="text-center text-muted">Aucune réservation.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

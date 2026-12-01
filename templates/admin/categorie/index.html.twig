@@ -1,0 +1,32 @@
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
+
+{% block title %}Catégories - Admin{% endblock %}
+
+{% block admin_body %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Catégories</h1>
+    <a href="{{ path('admin_categorie_new') }}" class="btn btn-dark"><i class="bi bi-plus-lg"></i> Nouvelle catégorie</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle bg-white shadow-sm">
+        <thead class="table-dark"><tr><th>Nom</th><th>Description</th><th>Plats</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+        {% for categorie in categories %}
+            <tr>
+                <td class="fw-semibold">{{ categorie.nom }}</td>
+                <td class="text-muted">{{ categorie.description|default('—')|u.truncate(80, '…') }}</td>
+                <td><span class="badge bg-secondary">{{ categorie.plats|length }}</span></td>
+                <td class="text-end text-nowrap">
+                    <a href="{{ path('admin_categorie_edit', {id: categorie.id}) }}" class="btn btn-sm btn-outline-dark"><i class="bi bi-pencil"></i></a>
+                    {{ ui.delete_button('admin_categorie_delete', categorie.id) }}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4" class="text-center text-muted">Aucune catégorie.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

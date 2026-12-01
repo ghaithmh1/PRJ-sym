@@ -1,10 +1,131 @@
-{% extends 'base.html.twig' %}
+{% extends 'admin/layout.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
 
-{% block title %}Dashboard admin - Le Resto{% endblock %}
+{% block title %}Tableau de bord - Admin{% endblock %}
 
-{% block body %}
-<div class="container py-4">
-    <h1 class="h3">Dashboard administrateur</h1>
-    <p class="text-muted">Bienvenue {{ app.user.prenom }}. La gestion des plats, réservations, commandes et clients arrive ici.</p>
+{% block admin_body %}
+<h1 class="h3 mb-4">Tableau de bord</h1>
+
+<div class="row g-3 mb-4">
+    {% for carte in [
+        {label: "Chiffre d'affaires", valeur: chiffreAffaires|number_format(2, ',', ' ') ~ ' DT', icon: 'cash-coin', couleur: 'success'},
+        {label: 'Commandes', valeur: nbCommandes, icon: 'bag', couleur: 'primary'},
+        {label: 'Réservations à venir', valeur: reservationsAVenir, icon: 'calendar-check', couleur: 'warning'},
+        {label: 'Clients', valeur: nbClients, icon: 'people', couleur: 'info'},
+        {label: 'Plats au menu', valeur: nbPlats, icon: 'egg-fried', couleur: 'danger'},
+    ] %}
+        <div class="col-6 col-md-4 col-xl">
+            <div class="card shadow-sm border-0 border-start border-4 border-{{ carte.couleur }} h-100">
+                <div class="card-body">
+                    <div class="text-muted small">{{ carte.label }}</div>
+                    <div class="fs-4 fw-bold"><i class="bi bi-{{ carte.icon }} text-{{ carte.couleur }}"></i> {{ carte.valeur }}</div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
 </div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h6">Commandes et revenus — 7 derniers jours</h2>
+                <canvas id="chartJours" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h6">Commandes par statut</h2>
+                <canvas id="chartStatuts"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h6">Top 5 des plats commandés</h2>
+                {% if topPlats is empty %}
+                    <p class="text-muted mb-0">Aucune commande pour le moment.</p>
+                {% else %}
+                    <canvas id="chartTop"></canvas>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h6">Dernières commandes</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <tbody>
+                        {% for c in dernieresCommandes %}
+                            <tr>
+                                <td><a href="{{ path('admin_commande_show', {id: c.id}) }}">{{ c.reference }}</a></td>
+                                <td>{{ c.client.nomComplet }}</td>
+                                <td>{{ c.dateCommande|date('d/m H:i') }}</td>
+                                <td class="text-end">{{ c.total|number_format(2, ',', ' ') }} DT</td>
+                                <td>{{ ui.statut_badge(c.statut, c.statutLabel) }}</td>
+                            </tr>
+                        {% else %}
+                            <tr><td class="text-muted">Aucune commande.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <h2 class="h6 mt-4">Réservations par statut</h2>
+                {% for statut, nb in reservationsParStatut %}
+                    {{ ui.statut_badge(statut, labelsReservation[statut] ~ ' : ' ~ nb) }}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+    {# Les données passent par le filtre json_encode : pas d'injection de code dans le script #}
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const jours = {{ statsParJour|json_encode|raw }};
+        const statuts = {{ commandesParStatut|json_encode|raw }};
+        const labelsStatut = {{ labelsCommande|json_encode|raw }};
+        const top = {{ topPlats|json_encode|raw }};
+
+        new Chart(document.getElementById('chartJours'), {
+            data: {
+                labels: Object.keys(jours),
+                datasets: [
+                    {type: 'bar', label: 'Commandes', data: Object.values(jours).map(j => j.nb), backgroundColor: '#212529', yAxisID: 'y'},
+                    {type: 'line', label: 'Revenu (DT)', data: Object.values(jours).map(j => j.revenu), borderColor: '#ffc107', backgroundColor: '#ffc107', yAxisID: 'y1', tension: .3},
+                ],
+            },
+            options: {scales: {y: {beginAtZero: true, ticks: {precision: 0}}, y1: {beginAtZero: true, position: 'right', grid: {drawOnChartArea: false}}}},
+        });
+
+        new Chart(document.getElementById('chartStatuts'), {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(statuts).map(s => labelsStatut[s]),
+                datasets: [{data: Object.values(statuts), backgroundColor: ['#ffc107', '#0dcaf0', '#198754', '#6c757d']}],
+            },
+        });
+
+        const topCanvas = document.getElementById('chartTop');
+        if (topCanvas) {
+            new Chart(topCanvas, {
+                type: 'bar',
+                data: {labels: top.map(p => p.nom), datasets: [{label: 'Quantité', data: top.map(p => p.quantite), backgroundColor: '#dc3545'}]},
+                options: {indexAxis: 'y', plugins: {legend: {display: false}}, scales: {x: {beginAtZero: true, ticks: {precision: 0}}}},
+            });
+        }
+    });
+    </script>
 {% endblock %}
