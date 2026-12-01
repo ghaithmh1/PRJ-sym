@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon compte - Le Resto{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <h1 class="h3 mb-4">Mon compte</h1>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h5 mb-3"><i class="bi bi-person-circle"></i> Mes informations</h2>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Nom</dt><dd class="col-sm-8">{{ app.user.nomComplet }}</dd>
+                        <dt class="col-sm-4">Email</dt><dd class="col-sm-8">{{ app.user.email }}</dd>
+                        <dt class="col-sm-4">Téléphone</dt><dd class="col-sm-8">{{ app.user.telephone ?: '—' }}</dd>
+                        <dt class="col-sm-4">Membre depuis</dt><dd class="col-sm-8">{{ app.user.createdAt|date('d/m/Y') }}</dd>
+                    </dl>
+                </div>
+                <div class="card-footer bg-white d-flex gap-2">
+                    <a href="{{ path('app_account_edit') }}" class="btn btn-outline-dark btn-sm">Modifier</a>
+                    <a href="{{ path('app_account_password') }}" class="btn btn-outline-secondary btn-sm">Changer le mot de passe</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h5"><i class="bi bi-calendar-check"></i> Mes réservations</h2>
+                    <p class="text-muted mb-0">{{ app.user.reservations|length }} réservation(s).</p>
+                </div>
+            </div>
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5"><i class="bi bi-bag"></i> Mes commandes</h2>
+                    <p class="text-muted mb-0">{{ app.user.commandes|length }} commande(s).</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
