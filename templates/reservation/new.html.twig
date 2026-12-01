@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Réserver une table - Le Resto{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h3 mb-4"><i class="bi bi-calendar-check"></i> Réserver une table</h1>
+                    {{ form_start(form) }}
+                        <div class="row">
+                            <div class="col-sm-7">{{ form_row(form.dateReservation) }}</div>
+                            <div class="col-sm-5">{{ form_row(form.nbPersonnes) }}</div>
+                        </div>
+                        {{ form_row(form.commentaire) }}
+                        <button class="btn btn-warning w-100">Réserver</button>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

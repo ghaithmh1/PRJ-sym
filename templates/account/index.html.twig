@@ -29,13 +29,17 @@
             <div class="card shadow-sm mb-4">
                 <div class="card-body">
                     <h2 class="h5"><i class="bi bi-calendar-check"></i> Mes réservations</h2>
-                    <p class="text-muted mb-0">{{ app.user.reservations|length }} réservation(s).</p>
+                    <p class="text-muted">{{ app.user.reservations|length }} réservation(s).</p>
+                    <a href="{{ path('app_my_reservations') }}" class="btn btn-sm btn-outline-dark">Voir mes réservations</a>
+                    <a href="{{ path('app_reservation_new') }}" class="btn btn-sm btn-warning">Réserver</a>
                 </div>
             </div>
             <div class="card shadow-sm">
                 <div class="card-body">
                     <h2 class="h5"><i class="bi bi-bag"></i> Mes commandes</h2>
-                    <p class="text-muted mb-0">{{ app.user.commandes|length }} commande(s).</p>
+                    <p class="text-muted">{{ app.user.commandes|length }} commande(s).</p>
+                    <a href="{{ path('app_my_orders') }}" class="btn btn-sm btn-outline-dark">Voir mes commandes</a>
+                    <a href="{{ path('app_menu') }}" class="btn btn-sm btn-warning">Commander</a>
                 </div>
             </div>
         </div>

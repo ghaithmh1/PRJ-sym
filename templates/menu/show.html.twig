@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ plat.nom }} - Le Resto{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <a href="{{ path('app_menu', {categorie: plat.categorie.id}) }}" class="btn btn-link px-0 mb-3"><i class="bi bi-arrow-left"></i> {{ plat.categorie.nom }}</a>
+    <div class="row g-4">
+        <div class="col-md-6">
+            {% if plat.image %}
+                <img src="{{ asset('uploads/plats/' ~ plat.image) }}" alt="{{ plat.nom }}" class="img-fluid rounded shadow-sm w-100" style="max-height:420px;object-fit:cover">
+            {% else %}
+                <div class="bg-light rounded d-flex align-items-center justify-content-center text-secondary" style="height:320px"><i class="bi bi-egg-fried display-1"></i></div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <span class="badge bg-light text-dark border mb-2">{{ plat.categorie.nom }}</span>
+            <h1 class="h2">{{ plat.nom }}</h1>
+            {# nl2br échappe d'abord le texte, puis ajoute les <br> : pas de risque XSS #}
+            <p class="text-muted">{{ plat.description|nl2br }}</p>
+            <p class="fs-3 fw-bold">{{ plat.prix|number_format(2, ',', ' ') }} DT</p>
+            <form method="post" action="{{ path('app_cart_add', {id: plat.id}) }}" class="d-flex gap-2" style="max-width:320px">
+                <input type="hidden" name="_token" value="{{ csrf_token('cart') }}">
+                <input type="hidden" name="retour" value="{{ path('app_cart') }}">
+                <input type="number" name="quantite" value="1" min="1" max="20" class="form-control" style="width:90px" aria-label="Quantité">
+                <button class="btn btn-warning flex-grow-1"><i class="bi bi-cart-plus"></i> Ajouter au panier</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

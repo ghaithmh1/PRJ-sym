@@ -1,0 +1,89 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon panier - Le Resto{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <h1 class="h3 mb-4"><i class="bi bi-cart3"></i> Mon panier</h1>
+
+    {% if items is empty %}
+        <div class="text-center py-5">
+            <p class="text-muted">Votre panier est vide.</p>
+            <a href="{{ path('app_menu') }}" class="btn btn-warning">Découvrir le menu</a>
+        </div>
+    {% else %}
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <ul class="list-group list-group-flush">
+                    {% for item in items %}
+                        {% set plat = item.plat %}
+                        <li class="list-group-item d-flex flex-wrap align-items-center gap-3 py-3">
+                            {% if plat.image %}
+                                <img src="{{ asset('uploads/plats/' ~ plat.image) }}" alt="" class="rounded" style="width:64px;height:64px;object-fit:cover">
+                            {% endif %}
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold">{{ plat.nom }}</div>
+                                <div class="small text-muted">{{ plat.prix|number_format(2, ',', ' ') }} DT / unité</div>
+                            </div>
+                            <form method="post" action="{{ path('app_cart_update', {id: plat.id}) }}" class="d-flex gap-1">
+                                <input type="hidden" name="_token" value="{{ csrf_token('cart') }}">
+                                <input type="number" name="quantite" value="{{ item.quantite }}" min="0" max="20" class="form-control form-control-sm" style="width:70px" aria-label="Quantité">
+                                <button class="btn btn-sm btn-outline-dark" title="Mettre à jour"><i class="bi bi-arrow-repeat"></i></button>
+                            </form>
+                            <div class="fw-bold text-end" style="min-width:90px">{{ item.sousTotal|number_format(2, ',', ' ') }} DT</div>
+                            <form method="post" action="{{ path('app_cart_remove', {id: plat.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('cart') }}">
+                                <button class="btn btn-sm btn-outline-danger" title="Retirer"><i class="bi bi-x-lg"></i></button>
+                            </form>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="d-flex justify-content-between mt-3">
+                <a href="{{ path('app_menu') }}" class="btn btn-link px-0"><i class="bi bi-arrow-left"></i> Continuer mes achats</a>
+                <form method="post" action="{{ path('app_cart_clear') }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('cart') }}">
+                    <button class="btn btn-sm btn-outline-secondary">Vider le panier</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5">Récapitulatif</h2>
+                    <div class="d-flex justify-content-between fs-5 fw-bold border-top pt-2 mb-3">
+                        <span>Total</span><span>{{ total|number_format(2, ',', ' ') }} DT</span>
+                    </div>
+                    {% if app.user %}
+                        <form method="post" action="{{ path('app_cart_checkout') }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('checkout') }}">
+                            <div class="mb-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="mode" id="mode_emporter" value="emporter" checked>
+                                    <label class="form-check-label" for="mode_emporter">À emporter</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="mode" id="mode_livraison" value="livraison">
+                                    <label class="form-check-label" for="mode_livraison">Livraison</label>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="adresse" class="form-label small">Adresse (si livraison)</label>
+                                <input type="text" name="adresse" id="adresse" class="form-control" maxlength="255" placeholder="Rue, ville…">
+                            </div>
+                            <button class="btn btn-warning w-100"><i class="bi bi-bag-check"></i> Valider la commande</button>
+                        </form>
+                    {% else %}
+                        <p class="small text-muted">Connectez-vous pour passer commande. Votre panier sera conservé.</p>
+                        <a href="{{ path('app_login') }}" class="btn btn-dark w-100 mb-2">Se connecter</a>
+                        <a href="{{ path('app_register') }}" class="btn btn-outline-dark w-100">Créer un compte</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

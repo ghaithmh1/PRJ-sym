@@ -7,3 +7,12 @@ import './stimulus_bootstrap.js';
  */
 import './styles/app.css';
 
+
+// Demande de confirmation pour les formulaires marqués data-confirm="..."
+// (remplace les onsubmit="..." inline, interdits par la Content-Security-Policy)
+document.addEventListener('submit', (event) => {
+    const message = event.target.dataset?.confirm;
+    if (message && !window.confirm(message)) {
+        event.preventDefault();
+    }
+});

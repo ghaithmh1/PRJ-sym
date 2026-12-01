@@ -22,6 +22,15 @@
                 <div class="collapse navbar-collapse" id="mainNav">
                     <ul class="navbar-nav ms-auto">
                         <li class="nav-item"><a class="nav-link" href="{{ path('app_home') }}">Accueil</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ path('app_menu') }}">Menu</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ path('app_reservation_new') }}">Réserver</a></li>
+                        <li class="nav-item">
+                            <a class="nav-link position-relative" href="{{ path('app_cart') }}" title="Panier">
+                                <i class="bi bi-cart3"></i> <span class="d-lg-none">Panier</span>
+                                {% set nb = cart_count() %}
+                                {% if nb > 0 %}<span class="badge rounded-pill bg-warning text-dark">{{ nb }}</span>{% endif %}
+                            </a>
+                        </li>
                         {% if is_granted('ROLE_ADMIN') %}
                             <li class="nav-item"><a class="nav-link text-warning" href="{{ path('admin_dashboard') }}"><i class="bi bi-speedometer2"></i> Admin</a></li>
                         {% endif %}
@@ -32,6 +41,8 @@
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li><a class="dropdown-item" href="{{ path('app_account') }}">Mon compte</a></li>
+                                    <li><a class="dropdown-item" href="{{ path('app_my_orders') }}">Mes commandes</a></li>
+                                    <li><a class="dropdown-item" href="{{ path('app_my_reservations') }}">Mes réservations</a></li>
                                     <li><hr class="dropdown-divider"></li>
                                     {# logout_path() ajoute automatiquement le token CSRF #}
                                     <li><a class="dropdown-item text-danger" href="{{ logout_path('main') }}">Déconnexion</a></li>

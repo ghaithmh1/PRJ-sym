@@ -3,10 +3,43 @@
 {% block title %}Accueil - Le Resto{% endblock %}
 
 {% block body %}
-<section class="bg-light py-5 text-center">
-    <div class="container">
+<section class="text-white text-center py-5" style="background: linear-gradient(rgba(0,0,0,.6), rgba(0,0,0,.6)), url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1600&q=60') center/cover;">
+    <div class="container py-5">
         <h1 class="display-4 fw-bold">Bienvenue au Resto</h1>
-        <p class="lead text-muted">Commandez vos plats préférés ou réservez une table en quelques clics.</p>
+        <p class="lead mb-4">Cuisine tunisienne et méditerranéenne. Commandez en ligne ou réservez votre table.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a href="{{ path('app_menu') }}" class="btn btn-warning btn-lg"><i class="bi bi-book"></i> Voir le menu</a>
+            <a href="{{ path('app_reservation_new') }}" class="btn btn-outline-light btn-lg"><i class="bi bi-calendar-check"></i> Réserver une table</a>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5">
+    <h2 class="h4 mb-3">Nos catégories</h2>
+    <div class="d-flex flex-wrap gap-2 mb-5">
+        {% for c in categories %}
+            <a href="{{ path('app_menu', {categorie: c.id}) }}" class="btn btn-outline-dark">{{ c.nom }} <span class="badge bg-secondary">{{ c.plats|filter(p => p.disponible)|length }}</span></a>
+        {% endfor %}
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Nos plats</h2>
+        <a href="{{ path('app_menu') }}">Tout le menu <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+        {% for plat in nouveautes %}
+            <div class="col">{% include 'menu/_plat_card.html.twig' %}</div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="bg-light py-5">
+    <div class="container">
+        <div class="row text-center g-4">
+            <div class="col-md-4"><i class="bi bi-clock fs-1 text-warning"></i><h3 class="h6 mt-2">Ouvert 7j/7</h3><p class="small text-muted mb-0">De 12h à 23h</p></div>
+            <div class="col-md-4"><i class="bi bi-truck fs-1 text-warning"></i><h3 class="h6 mt-2">Livraison ou à emporter</h3><p class="small text-muted mb-0">Commandez en quelques clics</p></div>
+            <div class="col-md-4"><i class="bi bi-geo-alt fs-1 text-warning"></i><h3 class="h6 mt-2">Centre-ville de Tunis</h3><p class="small text-muted mb-0">Rue de Marseille</p></div>
+        </div>
     </div>
 </section>
 {% endblock %}

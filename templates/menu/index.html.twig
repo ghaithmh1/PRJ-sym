@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Menu - Le Resto{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <h1 class="h3 mb-3">Notre menu</h1>
+
+    <form method="get" class="row g-2 mb-3">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Rechercher un plat, un ingrédient…">
+            </div>
+        </div>
+        {% if categorieActive %}<input type="hidden" name="categorie" value="{{ categorieActive.id }}">{% endif %}
+        <div class="col-md-2"><button class="btn btn-dark w-100">Rechercher</button></div>
+    </form>
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a href="{{ path('app_menu', {q: q ?: null}) }}" class="btn btn-sm {{ not categorieActive ? 'btn-dark' : 'btn-outline-dark' }}">Tout</a>
+        {% for c in categories %}
+            <a href="{{ path('app_menu', {categorie: c.id, q: q ?: null}) }}" class="btn btn-sm {{ categorieActive and categorieActive.id == c.id ? 'btn-dark' : 'btn-outline-dark' }}">{{ c.nom }}</a>
+        {% endfor %}
+    </div>
+
+    {% if plats is empty %}
+        <div class="alert alert-light border">Aucun plat ne correspond à votre recherche.</div>
+    {% else %}
+        <p class="text-muted small">{{ plats|length }} plat(s)</p>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
+            {% for plat in plats %}
+                <div class="col">{% include 'menu/_plat_card.html.twig' %}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

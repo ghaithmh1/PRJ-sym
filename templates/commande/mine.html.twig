@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
+
+{% block title %}Mes commandes - Le Resto{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <a href="{{ path('app_account') }}" class="btn btn-link px-0 mb-2"><i class="bi bi-arrow-left"></i> Mon compte</a>
+    <h1 class="h3 mb-4">Mes commandes</h1>
+
+    {% if commandes is empty %}
+        <div class="alert alert-light border">Vous n'avez pas encore passé de commande. <a href="{{ path('app_menu') }}">Voir le menu</a></div>
+    {% else %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle bg-white shadow-sm">
+                <thead class="table-dark"><tr><th>Référence</th><th>Date</th><th>Articles</th><th class="text-end">Total</th><th>Statut</th><th></th></tr></thead>
+                <tbody>
+                {% for c in commandes %}
+                    <tr>
+                        <td class="fw-semibold">{{ c.reference }}</td>
+                        <td>{{ c.dateCommande|date('d/m/Y H:i') }}</td>
+                        <td>{{ c.lignes|reduce((total, l) => total + l.quantite, 0) }}</td>
+                        <td class="text-end">{{ c.total|number_format(2, ',', ' ') }} DT</td>
+                        <td>{{ ui.statut_badge(c.statut, c.statutLabel) }}</td>
+                        <td class="text-end"><a href="{{ path('app_my_order_show', {id: c.id}) }}" class="btn btn-sm btn-outline-dark">Détail</a></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
