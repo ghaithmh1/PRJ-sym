@@ -2,8 +2,14 @@
 framework:
     secret: '%env(APP_SECRET)%'
 
-    # Note that the session will be started ONLY if you read or write from it.
-    session: true
+    # Cookie de session durci :
+    #  - httponly : illisible en JavaScript (un XSS ne peut pas voler la session)
+    #  - secure "auto" : envoyé uniquement en HTTPS quand le site est en HTTPS
+    #  - samesite lax : pas envoyé par les requêtes POST venant d'autres sites (défense CSRF en plus des tokens)
+    session:
+        cookie_httponly: true
+        cookie_secure: auto
+        cookie_samesite: lax
 
     #esi: true
     #fragments: true

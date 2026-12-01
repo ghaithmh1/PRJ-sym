@@ -90,9 +90,9 @@
 
 {% block javascripts %}
     {{ parent() }}
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" integrity="sha384-Sse/HDqcypGpyTDpvZOJNnG0TT3feGQUkF9H+mnRvic+LjR+K1NhTt8f51KIQ3v3" crossorigin="anonymous"></script>
     {# Les données passent par le filtre json_encode : pas d'injection de code dans le script #}
-    <script>
+    <script nonce="{{ csp_nonce() }}">
     document.addEventListener('DOMContentLoaded', () => {
         const jours = {{ statsParJour|json_encode|raw }};
         const statuts = {{ commandesParStatut|json_encode|raw }};

@@ -1,0 +1,8 @@
+# Le dossier d'upload ne doit JAMAIS exécuter de code (défense en profondeur si un fichier PHP passait)
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<FilesMatch "\.(php|phtml|phar|php\d)$">
+    Require all denied
+</FilesMatch>
+Options -Indexes -ExecCGI
